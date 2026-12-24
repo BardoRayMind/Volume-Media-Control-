@@ -14,3 +14,5 @@ planned stages:
 arduino micro would work for basic volume control but individual media is different, and coulnd't switch audio output channels with a button
 arduino nano would work but have to be plugged into pc
 hence either esp8266 or esp32. idk if i want bluetooth which is why i havent switched to esp32 yet. i could code python directly onto esp32... perhaps for a later phase
+
+there was an error with putting in pycaw and idk exactly how i fixed it but pip install wasnt fixing it and i had to put in a command into the pycharm terminal to have it use the correct version i dont remember
