@@ -1,28 +1,86 @@
 # pip install pyserial
+# pip install pycaw
+import decimal
+
 import serial.tools.list_ports
+from pycaw.pycaw import AudioUtilities
+
 
 ports = serial.tools.list_ports.comports()
 serialInst = serial.Serial()
 portsList = []
 
+#lists the ports and asks for input port number
 for one in ports:
     portsList.append(str(one))
     print(str(one))
-
 com = input("Select Com Port for Arduino #: ")
-
 for i in range(len(portsList)):
-    if portsList[i].startswith("COM" + str(com))):
+    if portsList[i].startswith("COM" + str(com)):
         use = "COM" + str(com)
         print(use)
 
+#arduino stuff, set baudrate and opens serial port
 serialInst.baudrate = 9600
 serialInst.port = use
+#serialInst.timeout = 1
+#probably change the timout value to like 30 seconds or smt to make the arduino go to like low power or smt idk
 serialInst.open()
 
-while True:
-        command = input("Arduino Command (ON/OFF/exit): ")
-        serialInst.write(command.encode('utf-8'))
 
-        if command == 'exit'
-            exit()
+#sets device to default output
+device = AudioUtilities.GetSpeakers()
+#gives acces to the "IAudioEndpointVolume" interface whatever that means
+volume = device.EndpointVolume
+#sets a variable to the current volume in 0.00 to 1.00 value
+currentVolume = volume.GetMasterVolumeLevelScalar()
+#how much we want the volume to change /100
+increment = 0.02
+
+
+def check_within_int_range(gruh):
+    if gruh > 1:
+        gruh = 1
+        return gruh
+    elif gruh < 0:
+        gruh = 0
+        return gruh
+    else:
+        return gruh
+
+
+while True:
+        #command = input("Arduino Command (ON/OFF/exit): ")
+        #serialInst.write(command.encode('utf-8'))
+
+
+        readingValue = serialInst.readline().decode('utf-8', errors='replace').strip()
+        if readingValue == "1":
+            print("clockwise")
+            currentVolume = currentVolume + increment
+            currentVolume = round(check_within_int_range(currentVolume), 2)
+
+            #for debugging
+            print(currentVolume)
+
+            volume.SetMasterVolumeLevelScalar(currentVolume, None)
+        elif readingValue == "-1":
+            print("counterclockwise")
+            currentVolume = currentVolume - increment
+            currentVolume = round(check_within_int_range(currentVolume), 2)
+
+            print(currentVolume)
+
+            volume.SetMasterVolumeLevelScalar(currentVolume, None)
+        elif readingValue == "0":
+           print("stopped")
+        else:
+            print("ERROR")
+            print(readingValue)
+
+
+
+
+        #if command == 'exit':
+        #    exit()
+
